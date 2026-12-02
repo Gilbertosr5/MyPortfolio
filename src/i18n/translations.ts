@@ -1,120 +1,144 @@
+import type { ExperienceId } from '../data/career';
+import type { StackGroupId } from '../data/tech';
+
 export type Language = 'pt' | 'en';
+
+interface Role {
+  position: string;
+  description: string;
+  tags: string[];
+}
+
+// Trechos entre **asteriscos** aparecem em destaque (ver components/Emphasis.tsx).
 
 const pt = {
   locale: 'pt-BR',
   meta: {
-    title: 'Gilberto Ribeiro · Portfólio',
+    title: 'Gilberto Ribeiro · Desenvolvedor Front-end',
   },
   header: {
     nav: {
-      sobre: 'Sobre',
-      conhecimentos: 'Conhecimentos',
+      experiencia: 'Experiência',
       projetos: 'Projetos',
-      carreira: 'Carreira',
+      stack: 'Stack',
       contato: 'Contato',
     },
     navLabel: 'Navegação principal',
     themeToDark: 'Ativar tema escuro',
     themeToLight: 'Ativar tema claro',
-    switchLanguage: 'Switch to English',
+    languageLabel: 'Idioma',
+    languages: { pt: 'Português', en: 'English' } as Record<Language, string>,
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
   },
   hero: {
-    badge: 'Desenvolvedor Front-end na IACIT',
-    greeting: 'Olá, eu sou',
-    rolePrefix: 'Desenvolvedor',
-    roleSuffix: '',
-    words: ['Mobile', 'Front-end', 'Full Stack', 'React', 'Node'],
-    description:
-      'Apaixonado por criar soluções elegantes e eficientes através de código. Experiência em desenvolvimento mobile e web moderno, sempre em busca de novos desafios.',
+    greeting: 'Olá, eu sou o Gilberto Ribeiro',
+    role: { before: 'Desenvolvedor ', highlight: 'Front-end', after: '' },
+    summary:
+      'Trabalho na **IACIT** com **React e TypeScript**, desenvolvendo funcionalidades novas e corrigindo bugs do produto da equipe. Estou na área desde **2023**: comecei no suporte, fui para o desenvolvimento mobile com **React Native** e hoje foco em front-end web.',
+    photoAlt: 'Foto de Gilberto Ribeiro',
+    location: 'São Paulo, SP',
+    facts: {
+      currentRole: 'Cargo atual',
+      currentRoleValue: 'Front-end Jr',
+      experience: 'Experiência',
+      since: (date: string) => `desde ${date}`,
+      focus: 'Foco',
+      focusValue: 'React',
+      focusDetail: 'web e mobile',
+      location: 'Local',
+      city: 'São Paulo',
+      country: 'Brasil',
+    },
+    dailyLabel: 'Tecnologias que uso no dia a dia',
+    studyingLabel: 'Estudando no momento',
     ctaProjects: 'Ver projetos',
-    ctaContact: 'Entrar em contato',
-    location: 'São Paulo, Brasil',
-    avatarAlt: 'Foto de Gilberto',
-    stats: {
-      years: 'anos de experiência',
-      repos: 'repositórios públicos',
-      followers: 'seguidores no GitHub',
-    },
-    scrollHint: 'Rolar para a próxima seção',
-  },
-  skills: {
-    eyebrow: '01 · Conhecimentos',
-    titleStart: 'Minha',
-    titleHighlight: 'stack',
-    subtitle: 'Tecnologias e ferramentas que uso para transformar ideias em produtos.',
-    categories: {
-      languages: { title: 'Linguagens', description: 'A base de tudo que construo.' },
-      mobile: { title: 'Mobile', description: 'Apps multiplataforma de ponta a ponta.' },
-      frontend: { title: 'Frontend Web', description: 'Interfaces rápidas e responsivas.' },
-      backend: { title: 'Backend', description: 'APIs e serviços.' },
-      database: { title: 'Banco de Dados', description: 'Modelagem e consultas.' },
-      tools: { title: 'Ferramentas', description: 'O dia a dia de desenvolvimento.' },
-    },
-  },
-  projects: {
-    eyebrow: '02 · Projetos',
-    titleStart: 'Direto do meu',
-    subtitle: 'Esta seção é atualizada automaticamente com os repositórios públicos da minha conta.',
-    all: 'Todos',
-    filterLabel: 'Filtrar por linguagem',
-    featured: 'Destaque',
-    noDescription: 'Sem descrição disponível.',
-    stars: 'Estrelas',
-    demoOf: 'Demo de',
-    codeOf: (name: string) => `Código de ${name} no GitHub`,
-    error: 'Não foi possível carregar os projetos do GitHub agora.',
-    viewOnGithub: 'Ver repositórios no GitHub',
-    showLess: 'Mostrar menos',
-    showAll: (count: number) => `Ver todos (${count})`,
-    profile: 'Perfil no GitHub',
+    ctaContact: 'Falar comigo',
   },
   career: {
-    eyebrow: '03 · Carreira',
-    titleStart: 'Minha',
-    titleHighlight: 'trajetória',
-    subtitle: 'Do suporte ao desenvolvimento — cada etapa somou para quem sou hoje.',
-    experiences: [
-      {
-        company: 'IACIT',
-        position: 'Desenvolvedor Front-end Jr',
-        period: 'mar/2026 — Atual',
-        current: true,
-        description: 'Desenvolvendo novas demandas do projeto da equipe, e também atuando nas soluções dos bugs.',
-        tags: ['React', 'TypeScript'],
-      },
-      {
-        company: 'ConnectCorp.IT',
-        position: 'Desenvolvedor Mobile',
-        period: 'mai/2024 — mar/2026',
-        current: false,
-        description: 'Responsável pelo setor mobile da empresa, criando e prestando manutenções para seus apps.',
-        tags: ['React Native', 'TypeScript'],
-      },
-      {
-        company: 'ConnectCorp.IT',
-        position: 'Suporte',
-        period: 'jun/2023 — mai/2024',
-        current: false,
-        description: 'Prestando suporte aos clientes dos produtos da empresa.',
+    title: 'Experiência',
+    subtitle: 'Cada bloco tem o tamanho do tempo que passei no cargo. Clique para ver os detalhes.',
+    timelineLabel: 'Linha do tempo da carreira',
+    current: 'atual',
+    present: 'hoje',
+    period: 'Período',
+    duration: 'Duração',
+    tools: 'Ferramentas',
+    formatDuration: (months: number) => {
+      const years = Math.floor(months / 12);
+      const rest = months % 12;
+      const parts = [];
+      if (years) parts.push(`${years} ${years === 1 ? 'ano' : 'anos'}`);
+      if (rest) parts.push(`${rest} ${rest === 1 ? 'mês' : 'meses'}`);
+      return parts.join(' e ');
+    },
+    roles: {
+      support: {
+        position: 'Analista de Suporte',
+        description:
+          'Atendimento aos clientes dos produtos da empresa. Foi onde aprendi como as pessoas usam (e quebram) um software de verdade.',
         tags: ['Atendimento', 'Resolução de problemas'],
       },
-    ],
+      mobile: {
+        position: 'Desenvolvedor Mobile',
+        description:
+          'Responsável pela área mobile da empresa: criação de novos apps e manutenção dos que já estavam publicados.',
+        tags: ['React Native', 'TypeScript'],
+      },
+      frontend: {
+        position: 'Desenvolvedor Front-end Jr',
+        description: 'Desenvolvo novas funcionalidades para o produto da equipe e corrijo bugs reportados em produção.',
+        tags: ['React', 'TypeScript'],
+      },
+    } as Record<ExperienceId, Role>,
+  },
+  projects: {
+    title: 'Projetos',
+    filterLabel: 'Filtrar por linguagem',
+    all: 'Todos',
+    noDescription: 'Sem descrição disponível.',
+    empty: 'Nenhum projeto com essa linguagem por enquanto.',
+    error: 'Não foi possível carregar os projetos do GitHub agora.',
+    viewOnGithub: 'Ver repositórios no GitHub',
+    allRepos: 'Todos os repositórios',
+    showLess: 'Mostrar menos',
+    showAll: (count: number) => `Ver todos (${count})`,
+    codeOf: (name: string) => `Código de ${name} no GitHub`,
+    // Descrições próprias por repositório. Sem entrada aqui, vale a descrição do GitHub.
+    descriptions: {
+      MyPortfolio: 'Este site. React, TypeScript e a API do GitHub para listar os projetos.',
+      'biometry-camera': 'App de reconhecimento facial por biometria, feito para a faculdade.',
+      'ChatApp-frontend': 'Front-end de um chat, projeto da UNIP. O back-end está em ChatApp-Backend.',
+      FinCore: 'Controle financeiro pessoal, em andamento.',
+      'FinCore-Backend': 'API do FinCore.',
+      SondaTest: 'Teste técnico para a Sonda.',
+      'ChatApp-Backend': 'Back-end do ChatApp.',
+      MusicPlayer: 'Player de música feito para praticar JavaScript.',
+    } as Record<string, string>,
+  },
+  skills: {
+    title: 'Stack',
+    subtitle: 'Escolha uma tecnologia para ver onde eu usei.',
+    groups: {
+      daily: 'Uso todo dia',
+      strong: 'Domino e uso com frequência',
+      projects: 'Já usei em projetos',
+      studying: 'Estudando agora',
+    } as Record<StackGroupId, string>,
+    usedIn: 'onde usei',
+    job: 'trabalho',
+    repo: 'projeto',
+    count: (n: number) => (n === 1 ? 'Aparece em 1 lugar.' : `Aparece em ${n} lugares.`),
+    noUsage: 'Usei em estudos e projetos que ainda não estão públicos.',
   },
   contact: {
-    eyebrow: '04 · Contato',
-    titleStart: 'Vamos construir algo',
-    titleHighlight: 'juntos?',
-    subtitle: 'Está interessado em trabalhar comigo ou só quer trocar uma ideia? Minha caixa de entrada está sempre aberta.',
-    sendEmail: 'Enviar e-mail',
-    copied: 'Copiado!',
-    note: 'Telefone disponível mediante contato por e-mail ou LinkedIn.',
-    location: 'Localização',
-    locationValue: 'São Paulo, Brasil',
+    title: 'Tem uma vaga ou um projeto? Vamos conversar.',
+    subtitle: 'E-mail é o jeito mais rápido de falar comigo. Telefone eu passo por lá ou pelo LinkedIn.',
+    copy: 'Copiar',
+    copied: 'E-mail copiado',
   },
   footer: {
-    madeWith: 'Feito com React + TypeScript',
+    madeWith: 'Feito com React e TypeScript',
     backToTop: 'Voltar ao topo',
   },
 };
@@ -124,118 +148,129 @@ export type Translation = typeof pt;
 const en: Translation = {
   locale: 'en-US',
   meta: {
-    title: 'Gilberto Ribeiro · Portfolio',
+    title: 'Gilberto Ribeiro · Front-end Developer',
   },
   header: {
     nav: {
-      sobre: 'About',
-      conhecimentos: 'Skills',
+      experiencia: 'Experience',
       projetos: 'Projects',
-      carreira: 'Career',
+      stack: 'Stack',
       contato: 'Contact',
     },
     navLabel: 'Main navigation',
     themeToDark: 'Switch to dark theme',
     themeToLight: 'Switch to light theme',
-    switchLanguage: 'Mudar para português',
+    languageLabel: 'Language',
+    languages: { pt: 'Português', en: 'English' },
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
   },
   hero: {
-    badge: 'Front-end Developer at IACIT',
-    greeting: "Hi, I'm",
-    rolePrefix: '',
-    roleSuffix: 'Developer',
-    words: ['Mobile', 'Front-end', 'Full Stack', 'React', 'Node'],
-    description:
-      'Passionate about building elegant and efficient solutions through code. Experienced in modern mobile and web development, always looking for new challenges.',
-    ctaProjects: 'View projects',
-    ctaContact: 'Get in touch',
+    greeting: 'Hi, I’m Gilberto Ribeiro',
+    role: { before: '', highlight: 'Front-end', after: ' Developer' },
+    summary:
+      'I work at **IACIT** with **React and TypeScript**, building new features and fixing bugs in the team’s product. I’ve been in tech since **2023**: I started in customer support, moved to mobile development with **React Native**, and now focus on web front-end.',
+    photoAlt: 'Photo of Gilberto Ribeiro',
     location: 'São Paulo, Brazil',
-    avatarAlt: 'Picture of Gilberto',
-    stats: {
-      years: 'years of experience',
-      repos: 'public repositories',
-      followers: 'GitHub followers',
+    facts: {
+      currentRole: 'Current role',
+      currentRoleValue: 'Junior Front-end',
+      experience: 'Experience',
+      since: (date: string) => `since ${date}`,
+      focus: 'Focus',
+      focusValue: 'React',
+      focusDetail: 'web and mobile',
+      location: 'Location',
+      city: 'São Paulo',
+      country: 'Brazil',
     },
-    scrollHint: 'Scroll to the next section',
+    dailyLabel: 'Technologies I use every day',
+    studyingLabel: 'Currently studying',
+    ctaProjects: 'See projects',
+    ctaContact: 'Get in touch',
   },
-  skills: {
-    eyebrow: '01 · Skills',
-    titleStart: 'My',
-    titleHighlight: 'stack',
-    subtitle: 'Technologies and tools I use to turn ideas into products.',
-    categories: {
-      languages: { title: 'Languages', description: 'The foundation of everything I build.' },
-      mobile: { title: 'Mobile', description: 'End-to-end cross-platform apps.' },
-      frontend: { title: 'Web Frontend', description: 'Fast, responsive interfaces.' },
-      backend: { title: 'Backend', description: 'APIs and services.' },
-      database: { title: 'Databases', description: 'Modeling and querying.' },
-      tools: { title: 'Tools', description: 'My everyday development setup.' },
+  career: {
+    title: 'Experience',
+    subtitle: 'Each block is sized by how long I held the role. Click one for details.',
+    timelineLabel: 'Career timeline',
+    current: 'current',
+    present: 'now',
+    period: 'Period',
+    duration: 'Duration',
+    tools: 'Tools',
+    formatDuration: (months: number) => {
+      const years = Math.floor(months / 12);
+      const rest = months % 12;
+      const parts = [];
+      if (years) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+      if (rest) parts.push(`${rest} ${rest === 1 ? 'month' : 'months'}`);
+      return parts.join(' and ');
+    },
+    roles: {
+      support: {
+        position: 'Support Analyst',
+        description:
+          'Helped customers of the company’s products. That is where I learned how people really use (and break) software.',
+        tags: ['Customer support', 'Troubleshooting'],
+      },
+      mobile: {
+        position: 'Mobile Developer',
+        description: 'Owned the company’s mobile work: building new apps and maintaining the ones already published.',
+        tags: ['React Native', 'TypeScript'],
+      },
+      frontend: {
+        position: 'Junior Front-end Developer',
+        description: 'I build new features for the team’s product and fix bugs reported in production.',
+        tags: ['React', 'TypeScript'],
+      },
     },
   },
   projects: {
-    eyebrow: '02 · Projects',
-    titleStart: 'Straight from my',
-    subtitle: 'This section is automatically updated with the public repositories on my account.',
-    all: 'All',
+    title: 'Projects',
     filterLabel: 'Filter by language',
-    featured: 'Featured',
+    all: 'All',
     noDescription: 'No description available.',
-    stars: 'Stars',
-    demoOf: 'Demo of',
-    codeOf: (name: string) => `${name} source code on GitHub`,
+    empty: 'No projects in this language yet.',
     error: "Couldn't load projects from GitHub right now.",
     viewOnGithub: 'See repositories on GitHub',
+    allRepos: 'All repositories',
     showLess: 'Show less',
     showAll: (count: number) => `Show all (${count})`,
-    profile: 'GitHub profile',
+    codeOf: (name: string) => `${name} source code on GitHub`,
+    descriptions: {
+      MyPortfolio: 'This site. React, TypeScript and the GitHub API to list projects.',
+      'biometry-camera': 'Face biometry recognition app built for university.',
+      'ChatApp-frontend': 'Front-end for a chat app, a UNIP project. The back-end lives in ChatApp-Backend.',
+      FinCore: 'Personal finance tracker, in progress.',
+      'FinCore-Backend': 'API for FinCore.',
+      SondaTest: 'Take-home test for Sonda.',
+      'ChatApp-Backend': 'Back-end for ChatApp.',
+      MusicPlayer: 'Music player built to practice JavaScript.',
+    },
   },
-  career: {
-    eyebrow: '03 · Career',
-    titleStart: 'My',
-    titleHighlight: 'journey',
-    subtitle: 'From support to development — every step shaped who I am today.',
-    experiences: [
-      {
-        company: 'IACIT',
-        position: 'Junior Front-end Developer',
-        period: 'Mar 2026 — Present',
-        current: true,
-        description: "Building new features for the team's project and fixing bugs.",
-        tags: ['React', 'TypeScript'],
-      },
-      {
-        company: 'ConnectCorp.IT',
-        position: 'Mobile Developer',
-        period: 'May 2024 — Mar 2026',
-        current: false,
-        description: "Responsible for the company's mobile area, building and maintaining its apps.",
-        tags: ['React Native', 'TypeScript'],
-      },
-      {
-        company: 'ConnectCorp.IT',
-        position: 'Support Analyst',
-        period: 'Jun 2023 — May 2024',
-        current: false,
-        description: "Providing support to customers of the company's products.",
-        tags: ['Customer support', 'Troubleshooting'],
-      },
-    ],
+  skills: {
+    title: 'Stack',
+    subtitle: 'Pick a technology to see where I used it.',
+    groups: {
+      daily: 'Every day',
+      strong: 'Strong and used often',
+      projects: 'Used in projects',
+      studying: 'Studying now',
+    },
+    usedIn: 'where I used it',
+    job: 'job',
+    repo: 'project',
+    count: (n: number) => (n === 1 ? 'Shows up in 1 place.' : `Shows up in ${n} places.`),
+    noUsage: 'Used in study projects that are not public yet.',
   },
   contact: {
-    eyebrow: '04 · Contact',
-    titleStart: "Let's build something",
-    titleHighlight: 'together?',
-    subtitle: 'Interested in working with me or just want to chat? My inbox is always open.',
-    sendEmail: 'Send an email',
-    copied: 'Copied!',
-    note: 'Phone number available upon request via email or LinkedIn.',
-    location: 'Location',
-    locationValue: 'São Paulo, Brazil',
+    title: 'Have a role or a project in mind? Let’s talk.',
+    subtitle: 'Email is the fastest way to reach me. I share my phone number there or on LinkedIn.',
+    copy: 'Copy',
+    copied: 'Email copied',
   },
   footer: {
-    madeWith: 'Built with React + TypeScript',
+    madeWith: 'Built with React and TypeScript',
     backToTop: 'Back to top',
   },
 };

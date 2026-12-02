@@ -5,7 +5,10 @@
   "type": "module",
   "homepage": "https://gilbertosr5.github.io/MyPortfolio/",
   "scripts": {
+    "pinned": "node scripts/fetch-pinned.mjs",
+    "predev": "npm run pinned",
     "dev": "vite",
+    "prebuild": "npm run pinned",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

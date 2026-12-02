@@ -1,22 +1,28 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { siteConfig } from '../config';
 import { translations, type Language, type Translation } from '../i18n/translations';
+
+const STORAGE_KEY = 'language';
 
 interface LanguageContextType {
   language: Language;
   t: Translation;
-  toggleLanguage: () => void;
+  setLanguage: (language: Language) => void;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const isLanguage = (value: unknown): value is Language => value === 'pt' || value === 'en';
+
+// Primeira visita usa o idioma padrão do site; depois vale a escolha salva
 const getInitialLanguage = (): Language => {
   try {
-    const saved = localStorage.getItem('language');
-    if (saved === 'pt' || saved === 'en') return saved;
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (isLanguage(saved)) return saved;
   } catch {
     // armazenamento indisponível
   }
-  return navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  return siteConfig.defaultLanguage;
 };
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
@@ -27,18 +33,14 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     document.documentElement.lang = t.locale;
     document.title = t.meta.title;
     try {
-      localStorage.setItem('language', language);
+      localStorage.setItem(STORAGE_KEY, language);
     } catch {
       // armazenamento indisponível
     }
   }, [language, t]);
 
-  const toggleLanguage = () => {
-    setLanguage(prev => prev === 'pt' ? 'en' : 'pt');
-  };
-
   return (
-    <LanguageContext.Provider value={{ language, t, toggleLanguage }}>
+    <LanguageContext.Provider value={{ language, t, setLanguage }}>
       {children}
     </LanguageContext.Provider>
   );

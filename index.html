@@ -1,32 +1,30 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en-US" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon2.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Gilberto Ribeiro — Desenvolvedor Front-end e Mobile. Portfólio, projetos e carreira." />
-    <meta name="theme-color" content="#09090b" />
-    <title>Gilberto Ribeiro · Portfólio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Gilberto Ribeiro — Front-end developer working with React and TypeScript in São Paulo, Brazil." />
+    <meta name="theme-color" content="#1f1e1c" />
+    <title>Gilberto Ribeiro · Front-end Developer</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Aplica o tema antes da renderização para evitar "flash" -->
+    <!-- Aplica o tema antes da renderização para evitar "flash". Padrão: escuro; depois vale a escolha salva -->
+
     <script>
       (function () {
+        var theme = 'dark';
         try {
           var saved = localStorage.getItem('theme');
-          var theme = saved === 'light' || saved === 'dark'
-            ? saved
-            : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
+          if (saved === 'light' || saved === 'dark') theme = saved;
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
   </head>

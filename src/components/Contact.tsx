@@ -1,89 +1,63 @@
-import { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, MapPin } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { socialLinks } from '../config';
 import { useLanguage } from '../contexts/LanguageContext';
-import { revealDelay } from '../hooks/useReveal';
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import '../styles/Contact.css';
+
+const channels = [
+  { label: 'LinkedIn', href: socialLinks.linkedin },
+  { label: 'GitHub', href: socialLinks.github },
+];
 
 export const Contact = () => {
   const { t } = useLanguage();
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard();
+  const emailRef = useRef<HTMLAnchorElement>(null);
 
+  // Se a área de transferência não estiver disponível, seleciona o e-mail para cópia manual
   const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(socialLinks.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.location.href = `mailto:${socialLinks.email}`;
-    }
+    const ok = await copy(socialLinks.email);
+    if (ok || !emailRef.current) return;
+    const range = document.createRange();
+    range.selectNodeContents(emailRef.current);
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(range);
   };
-
-  const channels = [
-    { icon: Linkedin, label: 'LinkedIn', value: '/in/gilbertosr5', href: socialLinks.linkedin },
-    { icon: Github, label: 'GitHub', value: '@Gilbertosr5', href: socialLinks.github },
-    { icon: MapPin, label: t.contact.location, value: t.contact.locationValue },
-  ];
 
   return (
     <section className="section contact" id="contato">
-      <div className="container">
-        <div className="contact-panel reveal">
-          <div className="contact-glow" aria-hidden="true" />
+      <svg className="contact-rings" viewBox="0 0 200 200" aria-hidden="true">
+        {[40, 62, 84, 98].map(r => (
+          <circle key={r} cx="100" cy="100" r={r} />
+        ))}
+      </svg>
 
-          <span className="section-eyebrow">{t.contact.eyebrow}</span>
-          <h2 className="contact-title">
-            {t.contact.titleStart} <span className="gradient-text">{t.contact.titleHighlight}</span>
-          </h2>
-          <p className="contact-subtitle">
-            {t.contact.subtitle}
-          </p>
+      <div className="container contact-grid">
+        <div>
+          <h2 className="contact-title">{t.contact.title}</h2>
+          <p className="contact-subtitle">{t.contact.subtitle}</p>
+        </div>
 
+        <div>
           <div className="contact-email">
-            <a href={`mailto:${socialLinks.email}`} className="btn btn-primary">
-              <Mail size={18} /> {t.contact.sendEmail}
+            <a href={`mailto:${socialLinks.email}`} ref={emailRef}>
+              {socialLinks.email}
             </a>
-            <button className="btn btn-ghost" onClick={copyEmail} aria-live="polite">
-              {copied ? <Check size={18} /> : <Copy size={18} />}
-              {copied ? t.contact.copied : socialLinks.email}
+            <button type="button" className="btn btn-primary" onClick={copyEmail} aria-live="polite">
+              {copied ? <Check size={16} /> : <Copy size={16} />}
+              {copied ? t.contact.copied : t.contact.copy}
             </button>
           </div>
 
-          <p className="contact-note">{t.contact.note}</p>
-        </div>
-
-        <div className="contact-grid">
-          {channels.map(({ icon: Icon, label, value, href }, index) => {
-            const content = (
-              <>
-                <div className="contact-icon">
-                  <Icon size={20} />
-                </div>
-                <div>
-                  <h3>{label}</h3>
-                  <p>{value}</p>
-                </div>
-                {href && <ArrowUpRight size={18} className="contact-arrow" />}
-              </>
-            );
-
-            return href ? (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="card contact-item reveal"
-                style={revealDelay(index * 80)}
-              >
-                {content}
+          <div className="contact-channels">
+            {channels.map(channel => (
+              <a key={channel.label} href={channel.href} target="_blank" rel="noopener noreferrer">
+                {channel.label}
+                <ArrowUpRight size={16} />
               </a>
-            ) : (
-              <div key={label} className="card contact-item reveal" style={revealDelay(index * 80)}>
-                {content}
-              </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,140 +1,105 @@
-import { ArrowDown, ArrowRight, Github, Linkedin, Mail, MapPin } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import avatarImg from '../assets/Me Cartoon.png';
-import { socialLinks } from '../config';
+import { ArrowDown, Github, Linkedin, MapPin } from 'lucide-react';
+import photoImg from '../assets/photo.webp';
+import { profile, socialLinks } from '../config';
 import { useLanguage } from '../contexts/LanguageContext';
-import type { GitHubUser } from '../hooks/useGitHub';
-import { revealDelay } from '../hooks/useReveal';
+import { currentExperience } from '../data/career';
+import { dailyTechs, studyingTechs, techLabels, type TechId } from '../data/tech';
+import { formatMonth, monthsBetween } from '../utils/date';
+import { Emphasis } from './Emphasis';
+import { TechIcon } from './TechIcon';
 import '../styles/Hero.css';
 
-const CAREER_START = new Date(2023, 5); // jun/2023
+const TechList = ({ techs, variant }: { techs: TechId[]; variant?: 'studying' }) => (
+  <ul className={`tech-list ${variant === 'studying' ? 'tech-list-studying' : ''}`}>
+    {techs.map(id => (
+      <li key={id}>
+        <TechIcon id={id} />
+        {techLabels[id]}
+      </li>
+    ))}
+  </ul>
+);
 
-const useTypewriter = (list: string[]) => {
-  const [index, setIndex] = useState(0);
-  const [text, setText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const word = list[index % list.length];
-    let wait = isDeleting ? 60 : 120;
-
-    if (!isDeleting && text === word) wait = 1800;
-    else if (isDeleting && text === '') wait = 300;
-
-    const timer = setTimeout(() => {
-      if (!isDeleting && text === word) {
-        setIsDeleting(true);
-      } else if (isDeleting && text === '') {
-        setIsDeleting(false);
-        setIndex(i => (i + 1) % list.length);
-      } else {
-        setText(word.slice(0, text.length + (isDeleting ? -1 : 1)));
-      }
-    }, wait);
-
-    return () => clearTimeout(timer);
-  }, [text, isDeleting, index, list]);
-
-  return text;
-};
-
-interface HeroProps {
-  user: GitHubUser | null;
-  repoCount: number;
-}
-
-export const Hero = ({ user, repoCount }: HeroProps) => {
+export const Hero = () => {
   const { t } = useLanguage();
-  const typed = useTypewriter(t.hero.words);
-  const years = Math.max(1, Math.floor((Date.now() - CAREER_START.getTime()) / (365.25 * 24 * 3600 * 1000)));
+  const { facts } = t.hero;
+  const years = Math.floor(monthsBetween(profile.careerStart) / 12);
 
-  const stats = [
-    { value: `${years}+`, label: t.hero.stats.years },
-    { value: user ? String(user.public_repos) : repoCount ? String(repoCount) : '—', label: t.hero.stats.repos },
-    { value: user ? String(user.followers) : '—', label: t.hero.stats.followers },
+  const factList = [
+    { label: facts.currentRole, value: facts.currentRoleValue, detail: currentExperience.company },
+    {
+      label: facts.experience,
+      value: t.career.formatDuration(years * 12),
+      detail: facts.since(formatMonth(profile.careerStart, t.locale)),
+    },
+    { label: facts.focus, value: facts.focusValue, detail: facts.focusDetail },
+    { label: facts.location, value: facts.city, detail: facts.country },
   ];
 
   return (
-    <section className="hero" id="sobre">
-      <div className="hero-bg" aria-hidden="true">
-        <div className="hero-grid" />
-        <div className="hero-blob hero-blob-1" />
-        <div className="hero-blob hero-blob-2" />
-      </div>
+    <section className="hero" id="inicio">
+      <div className="container hero-grid">
+        <figure className="hero-photo">
+          <img src={photoImg} alt={t.hero.photoAlt} width={1117} height={724} />
+          <figcaption>
+            <strong>{profile.name}</strong>
+            <span>
+              <MapPin size={14} /> {t.hero.location}
+            </span>
+          </figcaption>
+        </figure>
 
-      <div className="container hero-container">
         <div className="hero-content">
-          <div className="hero-badge reveal">
-            <span className="pulse-dot" />
-            {t.hero.badge}
-          </div>
-
-          <h1 className="hero-title reveal" style={revealDelay(80)}>
-            {t.hero.greeting} <span className="gradient-text">Gilberto</span>
-            <span className="hero-wave" aria-hidden="true">👋</span>
+          <h1 className="hero-title">
+            <span className="hero-greeting">{t.hero.greeting}</span>
+            {t.hero.role.before}
+            <mark>{t.hero.role.highlight}</mark>
+            {t.hero.role.after}
           </h1>
 
-          <p className="hero-subtitle reveal" style={revealDelay(160)}>
-            {t.hero.rolePrefix && <span className="role-prefix">{t.hero.rolePrefix}</span>}
-            <span className="typing-text">{typed}</span>
-            <span className="cursor" aria-hidden="true" />
-            {t.hero.roleSuffix && <span className="role-suffix">{t.hero.roleSuffix}</span>}
+          <p className="hero-summary">
+            <Emphasis text={t.hero.summary} />
           </p>
 
-          <p className="hero-description reveal" style={revealDelay(240)}>
-            {t.hero.description}
-          </p>
+          <dl className="hero-facts">
+            {factList.map(fact => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>
+                  {fact.value}
+                  <small>{fact.detail}</small>
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-          <div className="hero-actions reveal" style={revealDelay(320)}>
-            <a href="#projetos" className="btn btn-primary">
-              {t.hero.ctaProjects} <ArrowRight size={18} />
+          <div className="hero-techs">
+            <div>
+              <p className="hero-label">{t.hero.dailyLabel}</p>
+              <TechList techs={dailyTechs} />
+            </div>
+            <div>
+              <p className="hero-label">{t.hero.studyingLabel}</p>
+              <TechList techs={studyingTechs} variant="studying" />
+            </div>
+          </div>
+
+          <div className="hero-actions">
+            <a href="#projetos" className="btn btn-primary hero-cta">
+              {t.hero.ctaProjects} <ArrowDown size={16} />
             </a>
             <a href="#contato" className="btn btn-ghost">
               {t.hero.ctaContact}
             </a>
-          </div>
-
-          <div className="hero-social reveal" style={revealDelay(400)}>
-            <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-              <Github size={20} />
+            <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn">
+              <Linkedin size={19} />
             </a>
-            <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-              <Linkedin size={20} />
+            <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="GitHub">
+              <Github size={19} />
             </a>
-            <a href={`mailto:${socialLinks.email}`} aria-label="Email">
-              <Mail size={20} />
-            </a>
-            <span className="hero-location">
-              <MapPin size={16} /> {t.hero.location}
-            </span>
-          </div>
-        </div>
-
-        <div className="hero-visual reveal" style={revealDelay(200)}>
-          <div className="avatar-frame">
-            <div className="avatar-ring" />
-            <img src={avatarImg} alt={t.hero.avatarAlt} className="avatar-img" />
-            <span className="float-chip chip-1"><i style={{ background: '#61dafb' }} />React</span>
-            <span className="float-chip chip-2"><i style={{ background: '#ff8a1f' }} />React Native</span>
-            <span className="float-chip chip-3"><i style={{ background: '#3178c6' }} />TypeScript</span>
           </div>
         </div>
       </div>
-
-      <div className="container">
-        <dl className="hero-stats reveal" style={revealDelay(480)}>
-          {stats.map((stat, i) => (
-            <div key={i} className="stat">
-              <dt>{stat.label}</dt>
-              <dd>{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <a href="#conhecimentos" className="scroll-hint" aria-label={t.hero.scrollHint}>
-        <ArrowDown size={18} />
-      </a>
     </section>
   );
 };

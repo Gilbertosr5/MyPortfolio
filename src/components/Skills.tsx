@@ -1,81 +1,83 @@
-import { Code2, Database, Layout, Server, Smartphone, Wrench } from 'lucide-react';
+import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { handleGlowMove, revealDelay } from '../hooks/useReveal';
+import { experiences } from '../data/career';
+import { stackGroups, techLabels, techUsage, type TechId, type TechUsage } from '../data/tech';
+import { toneVars } from '../data/tones';
+import type { Translation } from '../i18n/translations';
 import '../styles/Skills.css';
 
-const skillsCategories = [
-  {
-    key: 'languages',
-    icon: Code2,
-    skills: ['JavaScript', 'TypeScript', 'Python', 'Java', 'SQL', 'HTML', 'CSS'],
-    wide: true,
-  },
-  { key: 'mobile', icon: Smartphone, skills: ['React Native', 'Expo'] },
-  { key: 'frontend', icon: Layout, skills: ['React', 'Vite', 'Bootstrap', 'Sass'] },
-  { key: 'backend', icon: Server, skills: ['Node.js', 'Express', 'REST APIs'] },
-  { key: 'database', icon: Database, skills: ['MySQL', 'SQL', 'Firebase'] },
-  {
-    key: 'tools',
-    icon: Wrench,
-    skills: ['VS Code', 'Git & GitHub', 'GitHub Copilot', 'Windows & macOS'],
-    wide: true,
-  },
-] as const;
+const DEFAULT_TECH: TechId = 'react';
 
-const marquee = ['React', 'TypeScript', 'React Native', 'Node.js', 'JavaScript', 'Python', 'Java', 'MySQL', 'Git', 'Vite', 'Sass', 'Express'];
+const toneOfTech = (id: TechId) => stackGroups.find(group => group.techs.includes(id))?.tone ?? 'accent';
+
+const describeUsage = (usage: TechUsage, t: Translation) => {
+  if (usage.type === 'repo') return { label: usage.name, kind: t.skills.repo };
+  const job = experiences.find(exp => exp.id === usage.id);
+  return { label: `${t.career.roles[usage.id].position} · ${job?.company ?? ''}`, kind: t.skills.job };
+};
+
+const UsagePanel = ({ tech }: { tech: TechId }) => {
+  const { t } = useLanguage();
+  const usages = techUsage[tech] ?? [];
+
+  return (
+    <div className="stack-usage" style={toneVars(toneOfTech(tech))} aria-live="polite">
+      <div key={tech} className="fade-in">
+        <small>{t.skills.usedIn}</small>
+        <h3>{techLabels[tech]}</h3>
+        <p>{usages.length ? t.skills.count(usages.length) : t.skills.noUsage}</p>
+        {usages.length > 0 && (
+          <ul>
+            {usages.map(usage => {
+              const { label, kind } = describeUsage(usage, t);
+              return (
+                <li key={label}>
+                  {label}
+                  <span>{kind}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export const Skills = () => {
   const { t } = useLanguage();
+  const [selected, setSelected] = useState<TechId>(DEFAULT_TECH);
 
   return (
-    <section className="section skills" id="conhecimentos">
+    <section className="section stack" id="stack">
       <div className="container">
-        <header className="section-header reveal">
-          <span className="section-eyebrow">{t.skills.eyebrow}</span>
-          <h2 className="section-title">
-            {t.skills.titleStart} <span className="gradient-text">{t.skills.titleHighlight}</span>
-          </h2>
+        <header className="section-head">
+          <h2 className="section-title">{t.skills.title}</h2>
           <p className="section-subtitle">{t.skills.subtitle}</p>
         </header>
 
-        <div className="skills-grid">
-          {skillsCategories.map((category, index) => {
-            const { icon: Icon, key, skills } = category;
-            const { title, description } = t.skills.categories[key];
-            const wide = 'wide' in category && category.wide;
-
-            return (
-              <article
-                key={key}
-                className={`card card-glow skill-card reveal ${wide ? 'skill-card-wide' : ''}`}
-                style={revealDelay(index * 70)}
-                onMouseMove={handleGlowMove}
-              >
-                <div className="skill-head">
-                  <div className="skill-icon">
-                    <Icon size={22} />
-                  </div>
-                  <div>
-                    <h3 className="skill-title">{title}</h3>
-                    <p className="skill-description">{description}</p>
-                  </div>
-                </div>
-                <ul className="skill-list">
-                  {skills.map(skill => (
-                    <li key={skill}>{skill}</li>
+        <div className="stack-grid">
+          <div className="stack-groups">
+            {stackGroups.map(group => (
+              <div key={group.id} className="stack-group" style={toneVars(group.tone)}>
+                <h3>{t.skills.groups[group.id]}</h3>
+                <div className="stack-chips">
+                  {group.techs.map(id => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={selected === id}
+                      onClick={() => setSelected(id)}
+                    >
+                      {techLabels[id]}
+                    </button>
                   ))}
-                </ul>
-              </article>
-            );
-          })}
-        </div>
-      </div>
+                </div>
+              </div>
+            ))}
+          </div>
 
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[...marquee, ...marquee].map((item, i) => (
-            <span key={i}>{item}</span>
-          ))}
+          <UsagePanel tech={selected} />
         </div>
       </div>
     </section>
