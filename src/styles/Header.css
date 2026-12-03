@@ -39,12 +39,7 @@
 }
 
 .brand img {
-  width: 36px;
   height: 36px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  border: 2px solid var(--accent);
   transition: transform 0.4s var(--ease);
 }
 

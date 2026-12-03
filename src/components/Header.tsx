@@ -1,6 +1,6 @@
 import { ArrowRight, Moon, Sun } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import avatarImg from '../assets/avatar-small.png';
+import avatarImg from '../assets/logo_temporary.png';
 import { profile } from '../config';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
